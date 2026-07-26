@@ -87,20 +87,20 @@ export default function AnalyticsPage() {
                     content={({ active, payload, label }) => {
                       if (active && payload && payload.length) {
                         return (
-                          <div className="bg-gray-900/95 border border-white/10 p-3 rounded-xl shadow-2xl backdrop-blur-md text-xs space-y-1">
-                            <p className="font-bold text-white mb-1">{label} Activity</p>
-                            <p className="text-purple-400 font-semibold">Created: {payload[0].value}</p>
-                            <p className="text-cyan-400 font-semibold">Completed: {payload[1].value}</p>
-                            <p className="text-green-400 font-semibold">Verified: {payload[2].value}</p>
+                          <div className="bg-[#0F0F0F] border border-[#262626] p-3 rounded-none shadow-none text-xs space-y-1">
+                            <p className="font-bold text-[#FAFAFA] mb-1">{label} Activity</p>
+                            <p className="text-[#FAFAFA] font-semibold">Created: {payload[0].value}</p>
+                            <p className="text-[#737373] font-semibold">Completed: {payload[1].value}</p>
+                            <p className="text-[#FF3D00] font-semibold">Verified: {payload[2].value}</p>
                           </div>
                         );
                       }
                       return null;
                     }}
                   />
-                  <Line type="monotone" dataKey="created" stroke="#8B5CF6" strokeWidth={3} dot={{ r: 4 }} />
-                  <Line type="monotone" dataKey="completed" stroke="#06B6D4" strokeWidth={3} dot={{ r: 4 }} />
-                  <Line type="monotone" dataKey="verified" stroke="#22C55E" strokeWidth={2} strokeDasharray="5 5" />
+                  <Line type="monotone" dataKey="created" stroke="#FAFAFA" strokeWidth={3} dot={{ r: 4 }} />
+                  <Line type="monotone" dataKey="completed" stroke="#737373" strokeWidth={3} dot={{ r: 4 }} />
+                  <Line type="monotone" dataKey="verified" stroke="#FF3D00" strokeWidth={2} strokeDasharray="5 5" />
                 </LineChart>
               </ResponsiveContainer>
             </CardContent>

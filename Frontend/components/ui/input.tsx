@@ -12,9 +12,9 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         type={type}
         ref={ref}
         className={cn(
-          "flex h-10 w-full rounded-lg px-3 py-2 text-sm text-white placeholder:text-gray-500 transition-all duration-200 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
-          variant === "default" && "bg-gray-900/90 border border-white/10 focus-visible:border-purple-500 focus-visible:ring-1 focus-visible:ring-purple-500/50 shadow-inner",
-          variant === "liquid" && "liquid-glass focus-visible:ring-1 focus-visible:ring-white/30",
+          "flex h-12 w-full rounded-none px-4 py-3 text-base text-[#FAFAFA] placeholder:text-[#737373] transition-colors duration-150 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 shadow-none",
+          variant === "default" && "bg-[#1A1A1A] border border-[#262626] focus-visible:border-[#FF3D00]",
+          variant === "liquid" && "bg-[#0F0F0F] border border-[#262626] focus-visible:border-[#FF3D00]",
           className
         )}
         {...props}
@@ -34,9 +34,9 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
       <textarea
         ref={ref}
         className={cn(
-          "flex min-h-[80px] w-full rounded-lg px-3 py-2 text-sm text-white placeholder:text-gray-500 transition-all duration-200 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 resize-y",
-          variant === "default" && "bg-gray-900/90 border border-white/10 focus-visible:border-purple-500 focus-visible:ring-1 focus-visible:ring-purple-500/50 shadow-inner",
-          variant === "liquid" && "liquid-glass focus-visible:ring-1 focus-visible:ring-white/30",
+          "flex min-h-[100px] w-full rounded-none px-4 py-3 text-base text-[#FAFAFA] placeholder:text-[#737373] transition-colors duration-150 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 resize-y shadow-none",
+          variant === "default" && "bg-[#1A1A1A] border border-[#262626] focus-visible:border-[#FF3D00]",
+          variant === "liquid" && "bg-[#0F0F0F] border border-[#262626] focus-visible:border-[#FF3D00]",
           className
         )}
         {...props}
@@ -56,9 +56,9 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
       <select
         ref={ref}
         className={cn(
-          "flex h-10 w-full rounded-lg px-3 py-2 text-sm text-white bg-gray-900 transition-all duration-200 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
-          variant === "default" && "border border-white/10 focus-visible:border-purple-500 focus-visible:ring-1 focus-visible:ring-purple-500/50 shadow-inner",
-          variant === "liquid" && "liquid-glass focus-visible:ring-1 focus-visible:ring-white/30 bg-gray-900",
+          "flex h-12 w-full rounded-none px-4 py-3 text-base text-[#FAFAFA] bg-[#1A1A1A] transition-colors duration-150 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 shadow-none",
+          variant === "default" && "border border-[#262626] focus-visible:border-[#FF3D00]",
+          variant === "liquid" && "bg-[#0F0F0F] border border-[#262626] focus-visible:border-[#FF3D00]",
           className
         )}
         {...props}

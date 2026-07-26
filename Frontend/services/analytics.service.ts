@@ -42,11 +42,11 @@ export const MOCK_MONTHLY_REVENUE: MonthlyRevenueData[] = [
 ];
 
 export const MOCK_CATEGORY_DISTRIBUTION: CategoryDistribution[] = [
-  { name: "Smart Contract Audit", value: 35, color: "#8B5CF6" }, // Purple
-  { name: "DeFi & Trading", value: 25, color: "#3B82F6" },       // Blue
-  { name: "NLP & LLM", value: 20, color: "#06B6D4" },            // Cyan
-  { name: "Data Analysis", value: 12, color: "#22C55E" },        // Green
-  { name: "Computer Vision", value: 8, color: "#F59E0B" },       // Amber
+  { name: "Smart Contract Audit", value: 35, color: "#FAFAFA" }, // White
+  { name: "DeFi & Trading", value: 25, color: "#D4D4D8" },       // Gray-300
+  { name: "NLP & LLM", value: 20, color: "#A1A1AA" },            // Gray-400
+  { name: "Data Analysis", value: 12, color: "#71717A" },        // Gray-500
+  { name: "Computer Vision", value: 8, color: "#FF3D00" },       // Vermillion Accent
 ];
 
 export const MOCK_AGENT_GROWTH: AgentGrowthData[] = [

@@ -11,16 +11,16 @@ export const Badge = React.forwardRef<HTMLDivElement, BadgeProps>(
       <div
         ref={ref}
         className={cn(
-          "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold transition-colors focus:outline-none select-none",
-          variant === "default" && "bg-white/10 text-white border border-white/20",
-          variant === "liquid" && "liquid-glass text-white",
-          variant === "purple" && "bg-purple-500/15 text-purple-300 border border-purple-500/30 shadow-sm shadow-purple-500/10",
-          variant === "blue" && "bg-blue-500/15 text-blue-300 border border-blue-500/30 shadow-sm shadow-blue-500/10",
-          variant === "cyan" && "bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 shadow-sm shadow-cyan-500/10",
-          variant === "green" && "bg-green-500/15 text-green-300 border border-green-500/30 shadow-sm shadow-green-500/10",
-          variant === "amber" && "bg-amber-500/15 text-amber-300 border border-amber-500/30 shadow-sm shadow-amber-500/10",
-          variant === "red" && "bg-red-500/15 text-red-300 border border-red-500/30 shadow-sm shadow-red-500/10",
-          variant === "outline" && "text-gray-300 border border-gray-600 bg-transparent",
+          "inline-flex items-center px-2.5 py-1 rounded-none text-[11px] font-mono uppercase tracking-wider transition-colors focus:outline-none select-none border",
+          variant === "default" && "bg-[#1A1A1A] text-[#FAFAFA] border-[#262626]",
+          variant === "liquid" && "bg-[#0F0F0F] text-[#FAFAFA] border-[#262626]",
+          variant === "purple" && "bg-transparent text-[#FF3D00] border-[#FF3D00] font-bold",
+          variant === "blue" && "bg-[#1A1A1A] text-[#FAFAFA] border-[#262626]",
+          variant === "cyan" && "bg-[#1A1A1A] text-[#FAFAFA] border-[#262626]",
+          variant === "green" && "bg-transparent text-[#FAFAFA] border-[#737373]",
+          variant === "amber" && "bg-transparent text-[#FF3D00] border-[#FF3D00] font-bold",
+          variant === "red" && "bg-transparent text-[#FF3D00] border-[#FF3D00] font-bold",
+          variant === "outline" && "text-[#737373] border-[#262626] bg-transparent",
           className
         )}
         {...props}
