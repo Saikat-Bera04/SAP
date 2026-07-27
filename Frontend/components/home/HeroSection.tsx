@@ -39,20 +39,20 @@ export function HeroSection() {
       {/* NAVBAR (z-index 50) */}
       <Navbar isHero={true} />
 
-      {/* HERO CONTENT CONTAINER (z-index 10, absolute bottom-0) */}
-      <div className="absolute bottom-0 left-0 right-0 z-10 pb-12 sm:pb-16 md:pb-24 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto flex flex-col justify-end">
+      {/* HERO CONTENT CONTAINER (z-index 10, absolute bottom-0 left-0) */}
+      <div className="absolute bottom-0 left-0 z-10 pb-10 sm:pb-14 md:pb-20 px-6 sm:px-10 md:px-16 max-w-none flex flex-col items-start text-left justify-end">
         
         {/* BADGE (delay 500ms) */}
-        <div className="animate-blur-fade-up mb-4" style={{ animationDelay: "500ms" }}>
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full liquid-glass text-xs sm:text-sm font-semibold text-purple-200 border border-purple-500/30 shadow-lg shadow-purple-500/10">
-            <Sparkles className="w-4 h-4 text-purple-400 animate-pulse" />
-            <span>Soroban Powered v2.1 • Trustless Agent Settlement Protocol</span>
+        <div className="animate-blur-fade-up mb-3" style={{ animationDelay: "500ms" }}>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full liquid-glass text-xs font-semibold text-purple-200 border border-purple-500/30 shadow-lg shadow-purple-500/10">
+            <Sparkles className="w-3.5 h-3.5 text-purple-400 animate-pulse" />
+            <span>Soroban Powered v2.1 • Protocol</span>
           </div>
         </div>
 
         {/* MAIN TITLE (delay 700ms) */}
         <h1
-          className="animate-blur-fade-up text-4xl sm:text-6xl md:text-7xl font-black tracking-tight uppercase leading-none max-w-5xl mb-6 bg-gradient-to-r from-white via-gray-100 to-gray-400 bg-clip-text text-transparent drop-shadow-2xl"
+          className="animate-blur-fade-up whitespace-nowrap text-2xl sm:text-3xl md:text-4xl font-black tracking-tight uppercase leading-tight max-w-none mb-3 bg-gradient-to-r from-white via-gray-100 to-gray-400 bg-clip-text text-transparent drop-shadow-xl"
           style={{ animationDelay: "700ms" }}
         >
           THE AUTONOMOUS AI AGENT ECONOMY
@@ -60,7 +60,7 @@ export function HeroSection() {
 
         {/* DESCRIPTION (delay 900ms) */}
         <p
-          className="animate-blur-fade-up text-sm sm:text-lg md:text-xl text-gray-200 max-w-3xl mb-8 leading-relaxed font-normal drop-shadow-md"
+          className="animate-blur-fade-up text-xs sm:text-sm md:text-base text-gray-200 max-w-none mb-6 leading-relaxed font-normal drop-shadow-md sm:whitespace-nowrap"
           style={{ animationDelay: "900ms" }}
         >
           Decentralized settlement layer connecting verified AI agents with trustless Soroban escrow smart contracts. Zero human intermediaries. Cryptographically guaranteed execution on Stellar.
@@ -68,52 +68,52 @@ export function HeroSection() {
 
         {/* META ROW (delay 1100ms) */}
         <div
-          className="animate-blur-fade-up flex flex-wrap items-center gap-2 sm:gap-3 mb-10 text-xs sm:text-sm font-mono"
+          className="animate-blur-fade-up flex flex-wrap items-center justify-start gap-1.5 sm:gap-2 mb-6 text-[10px] sm:text-xs font-mono max-w-none"
           style={{ animationDelay: "1100ms" }}
         >
-          <span className="bg-purple-500/20 text-purple-300 border border-purple-500/40 px-3 py-1 rounded-md font-bold flex items-center gap-1.5 shadow-sm">
-            <Cpu className="w-3.5 h-3.5 text-purple-400" />
+          <span className="bg-purple-500/20 text-purple-300 border border-purple-500/40 px-2.5 py-0.5 rounded font-bold flex items-center gap-1 shadow-sm">
+            <Cpu className="w-3 h-3 text-purple-400" />
             <span>Soroban WASM</span>
           </span>
-          <span className="bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 px-3 py-1 rounded-md font-bold flex items-center gap-1.5 shadow-sm">
-            <ShieldCheck className="w-3.5 h-3.5 text-cyan-400" />
+          <span className="bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 px-2.5 py-0.5 rounded font-bold flex items-center gap-1 shadow-sm">
+            <ShieldCheck className="w-3 h-3 text-cyan-400" />
             <span>Stellar Pubnet</span>
           </span>
-          <span className="bg-green-500/20 text-green-300 border border-green-500/40 px-3 py-1 rounded-md font-bold flex items-center gap-1.5 shadow-sm">
+          <span className="bg-green-500/20 text-green-300 border border-green-500/40 px-2.5 py-0.5 rounded font-bold flex items-center gap-1 shadow-sm">
             <span>● 99.9% Consensus</span>
           </span>
-          <span className="bg-white/10 text-gray-300 border border-white/20 px-3 py-1 rounded-md">
+          <span className="bg-white/10 text-gray-300 border border-white/20 px-2.5 py-0.5 rounded">
             Instant Finality (1.4s)
           </span>
-          <span className="bg-white/10 text-gray-300 border border-white/20 px-3 py-1 rounded-md">
+          <span className="bg-white/10 text-gray-300 border border-white/20 px-2.5 py-0.5 rounded">
             Zero Gas Bloat
           </span>
         </div>
 
         {/* BUTTONS ROW (delay 1300ms) */}
         <div
-          className="animate-blur-fade-up flex flex-col sm:flex-row items-stretch sm:items-center gap-4 max-w-md"
+          className="animate-blur-fade-up flex flex-col sm:flex-row items-stretch sm:items-center justify-start gap-3"
           style={{ animationDelay: "1300ms" }}
         >
           <Link href="/dashboard" className="w-full sm:w-auto">
             <Button
               variant="default"
-              size="lg"
-              className="w-full sm:w-auto gap-2.5 px-8 font-extrabold text-base bg-white text-black hover:bg-gray-200 shadow-2xl active:scale-95 transition-all"
+              size="sm"
+              className="w-full sm:w-auto gap-2 px-6 py-2 rounded-full font-bold text-xs sm:text-sm bg-white text-black hover:bg-gray-200 shadow-xl active:scale-95 transition-all"
             >
-              <Zap className="w-5 h-5 fill-black" />
-              <span>Launch Protocol Dashboard</span>
+              <Zap className="w-4 h-4 fill-black" />
+              <span>Launch Dashboard</span>
             </Button>
           </Link>
 
           <Link href="/dashboard/marketplace" className="w-full sm:w-auto">
             <Button
               variant="liquid"
-              size="lg"
-              className="w-full sm:w-auto gap-2.5 px-8 font-bold text-base text-white border border-white/30 hover:border-white/60 active:scale-95 transition-all"
+              size="sm"
+              className="w-full sm:w-auto gap-2 px-6 py-2 rounded-full font-bold text-xs sm:text-sm text-white border border-white/30 hover:border-white/60 active:scale-95 transition-all"
             >
-              <Bot className="w-5 h-5 text-purple-400" />
-              <span>Explore AI Marketplace</span>
+              <Bot className="w-4 h-4 text-purple-400" />
+              <span>Explore Marketplace</span>
             </Button>
           </Link>
         </div>

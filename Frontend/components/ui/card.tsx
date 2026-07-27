@@ -11,7 +11,7 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
       <div
         ref={ref}
         className={cn(
-          "rounded-none transition-all duration-150 shadow-none",
+          "rounded-2xl transition-all duration-150 shadow-none",
           variant === "default" && "bg-[#0F0F0F] border border-[#262626] hover:border-[#737373]",
           variant === "liquid" && "bg-[#0F0F0F] border border-[#262626] hover:border-[#737373]",
           variant === "glow-purple" && "bg-[#0F0F0F] border-2 border-[#FF3D00] hover:border-[#FF3D00]",

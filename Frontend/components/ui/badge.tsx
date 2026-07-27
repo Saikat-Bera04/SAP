@@ -11,7 +11,7 @@ export const Badge = React.forwardRef<HTMLDivElement, BadgeProps>(
       <div
         ref={ref}
         className={cn(
-          "inline-flex items-center px-2.5 py-1 rounded-none text-[11px] font-mono uppercase tracking-wider transition-colors focus:outline-none select-none border",
+          "inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider transition-colors focus:outline-none select-none border",
           variant === "default" && "bg-[#1A1A1A] text-[#FAFAFA] border-[#262626]",
           variant === "liquid" && "bg-[#0F0F0F] text-[#FAFAFA] border-[#262626]",
           variant === "purple" && "bg-transparent text-[#FF3D00] border-[#FF3D00] font-bold",

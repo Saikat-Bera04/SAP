@@ -16,7 +16,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         disabled={disabled || isLoading}
         className={cn(
-          "inline-flex items-center justify-center font-semibold uppercase tracking-wider transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3D00] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0A0A] disabled:pointer-events-none disabled:opacity-50 select-none active:translate-y-px rounded-none whitespace-nowrap",
+          "inline-flex items-center justify-center font-semibold uppercase tracking-wider transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3D00] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0A0A] disabled:pointer-events-none disabled:opacity-50 select-none active:translate-y-px rounded-full whitespace-nowrap",
           // Variants - editorial text with animated underlines or crisp inversion
           variant === "default" && "bg-transparent text-[#FF3D00] border-b-2 border-[#FF3D00] hover:bg-[#FF3D00]/10",
           variant === "liquid" && "border border-[#262626] bg-[#0F0F0F] text-[#FAFAFA] hover:bg-[#FAFAFA] hover:text-[#0A0A0A]",
