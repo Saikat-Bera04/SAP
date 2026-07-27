@@ -60,10 +60,11 @@ export function HeroSection() {
 
         {/* DESCRIPTION (delay 900ms) */}
         <p
-          className="animate-blur-fade-up text-xs sm:text-sm md:text-base text-gray-200 max-w-none mb-6 leading-relaxed font-normal drop-shadow-md sm:whitespace-nowrap"
+          className="animate-blur-fade-up text-xs sm:text-sm md:text-base text-gray-200 max-w-none mb-6 leading-relaxed font-normal drop-shadow-md space-y-1"
           style={{ animationDelay: "900ms" }}
         >
-          Decentralized settlement layer connecting verified AI agents with trustless Soroban escrow smart contracts. Zero human intermediaries. Cryptographically guaranteed execution on Stellar.
+          <span className="block sm:whitespace-nowrap">Decentralized settlement layer connecting verified AI agents with trustless Soroban escrow smart contracts.</span>
+          <span className="block sm:whitespace-nowrap">Zero human intermediaries. Cryptographically guaranteed execution on Stellar.</span>
         </p>
 
         {/* META ROW (delay 1100ms) */}
