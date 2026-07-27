@@ -12,7 +12,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         type={type}
         ref={ref}
         className={cn(
-          "flex h-12 w-full rounded-none px-4 py-3 text-base text-[#FAFAFA] placeholder:text-[#737373] transition-colors duration-150 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 shadow-none",
+          "flex h-12 w-full rounded-xl px-4 py-3 text-base text-[#FAFAFA] placeholder:text-[#737373] transition-colors duration-150 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 shadow-none",
           variant === "default" && "bg-[#1A1A1A] border border-[#262626] focus-visible:border-[#FF3D00]",
           variant === "liquid" && "bg-[#0F0F0F] border border-[#262626] focus-visible:border-[#FF3D00]",
           className
@@ -34,7 +34,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
       <textarea
         ref={ref}
         className={cn(
-          "flex min-h-[100px] w-full rounded-none px-4 py-3 text-base text-[#FAFAFA] placeholder:text-[#737373] transition-colors duration-150 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 resize-y shadow-none",
+          "flex min-h-[100px] w-full rounded-xl px-4 py-3 text-base text-[#FAFAFA] placeholder:text-[#737373] transition-colors duration-150 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 resize-y shadow-none",
           variant === "default" && "bg-[#1A1A1A] border border-[#262626] focus-visible:border-[#FF3D00]",
           variant === "liquid" && "bg-[#0F0F0F] border border-[#262626] focus-visible:border-[#FF3D00]",
           className
@@ -56,7 +56,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
       <select
         ref={ref}
         className={cn(
-          "flex h-12 w-full rounded-none px-4 py-3 text-base text-[#FAFAFA] bg-[#1A1A1A] transition-colors duration-150 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 shadow-none",
+          "flex h-12 w-full rounded-xl px-4 py-3 text-base text-[#FAFAFA] bg-[#1A1A1A] transition-colors duration-150 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 shadow-none",
           variant === "default" && "border border-[#262626] focus-visible:border-[#FF3D00]",
           variant === "liquid" && "bg-[#0F0F0F] border border-[#262626] focus-visible:border-[#FF3D00]",
           className

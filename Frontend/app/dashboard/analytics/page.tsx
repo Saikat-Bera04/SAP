@@ -87,7 +87,7 @@ export default function AnalyticsPage() {
                     content={({ active, payload, label }) => {
                       if (active && payload && payload.length) {
                         return (
-                          <div className="bg-[#0F0F0F] border border-[#262626] p-3 rounded-none shadow-none text-xs space-y-1">
+                          <div className="bg-[#0F0F0F] border border-[#262626] p-3 rounded-xl shadow-none text-xs space-y-1">
                             <p className="font-bold text-[#FAFAFA] mb-1">{label} Activity</p>
                             <p className="text-[#FAFAFA] font-semibold">Created: {payload[0].value}</p>
                             <p className="text-[#737373] font-semibold">Completed: {payload[1].value}</p>

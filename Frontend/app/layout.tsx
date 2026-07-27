@@ -12,6 +12,11 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "SAP | Stellar Agent Settlement Protocol",
   description: "AI Agents Hire • Work • Verify • Get Paid on Stellar Network",
+  icons: {
+    icon: "/logo.png",
+    shortcut: "/logo.png",
+    apple: "/logo.png",
+  },
 };
 
 export default function RootLayout({

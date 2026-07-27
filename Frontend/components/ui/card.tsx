@@ -11,12 +11,12 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
       <div
         ref={ref}
         className={cn(
-          "rounded-none transition-all duration-150 shadow-none",
-          variant === "default" && "bg-[#0F0F0F] border border-[#262626] hover:border-[#737373]",
-          variant === "liquid" && "bg-[#0F0F0F] border border-[#262626] hover:border-[#737373]",
-          variant === "glow-purple" && "bg-[#0F0F0F] border-2 border-[#FF3D00] hover:border-[#FF3D00]",
-          variant === "glow-cyan" && "bg-[#0F0F0F] border border-[#262626] hover:border-[#FAFAFA]",
-          variant === "glow-green" && "bg-[#0F0F0F] border border-[#262626] hover:border-[#FAFAFA]",
+          "rounded-2xl transition-all duration-150 shadow-none",
+          variant === "default" && "border border-white/10 bg-white/[0.03] backdrop-blur-xl hover:bg-white/[0.06] hover:border-white/25 shadow-lg transition-all duration-300",
+          variant === "liquid" && "border border-white/15 bg-white/[0.05] backdrop-blur-2xl hover:bg-white/[0.1] hover:border-white/35 shadow-xl shadow-black/40 transition-all duration-300",
+          variant === "glow-purple" && "border-2 border-purple-500/50 bg-white/[0.04] backdrop-blur-xl hover:border-purple-500 hover:bg-purple-500/10 shadow-lg shadow-purple-500/10 transition-all duration-300",
+          variant === "glow-cyan" && "border border-cyan-400/40 bg-white/[0.04] backdrop-blur-xl hover:border-cyan-400 hover:bg-cyan-500/10 shadow-lg shadow-cyan-500/10 transition-all duration-300",
+          variant === "glow-green" && "border border-green-400/40 bg-white/[0.04] backdrop-blur-xl hover:border-green-400 hover:bg-green-500/10 shadow-lg shadow-green-500/10 transition-all duration-300",
           className
         )}
         {...props}
