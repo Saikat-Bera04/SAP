@@ -12,15 +12,15 @@ export const Badge = React.forwardRef<HTMLDivElement, BadgeProps>(
         ref={ref}
         className={cn(
           "inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider transition-colors focus:outline-none select-none border",
-          variant === "default" && "bg-[#1A1A1A] text-[#FAFAFA] border-[#262626]",
-          variant === "liquid" && "bg-[#0F0F0F] text-[#FAFAFA] border-[#262626]",
-          variant === "purple" && "bg-transparent text-[#FF3D00] border-[#FF3D00] font-bold",
-          variant === "blue" && "bg-[#1A1A1A] text-[#FAFAFA] border-[#262626]",
-          variant === "cyan" && "bg-[#1A1A1A] text-[#FAFAFA] border-[#262626]",
-          variant === "green" && "bg-transparent text-[#FAFAFA] border-[#737373]",
-          variant === "amber" && "bg-transparent text-[#FF3D00] border-[#FF3D00] font-bold",
-          variant === "red" && "bg-transparent text-[#FF3D00] border-[#FF3D00] font-bold",
-          variant === "outline" && "text-[#737373] border-[#262626] bg-transparent",
+          variant === "default" && "bg-white/10 text-white border-white/20 backdrop-blur-md",
+          variant === "liquid" && "bg-white/[0.08] text-white border-white/25 backdrop-blur-md shadow-sm",
+          variant === "purple" && "bg-purple-500/10 text-purple-300 border-purple-500/30 backdrop-blur-md font-bold",
+          variant === "blue" && "bg-blue-500/10 text-blue-300 border-blue-500/30 backdrop-blur-md",
+          variant === "cyan" && "bg-cyan-500/10 text-cyan-300 border-cyan-500/30 backdrop-blur-md",
+          variant === "green" && "bg-green-500/10 text-green-300 border-green-500/30 backdrop-blur-md font-semibold",
+          variant === "amber" && "bg-amber-500/10 text-amber-300 border-amber-500/30 backdrop-blur-md font-bold",
+          variant === "red" && "bg-red-500/10 text-red-300 border-red-500/30 backdrop-blur-md font-bold",
+          variant === "outline" && "text-gray-300 border-white/20 bg-transparent backdrop-blur-sm",
           className
         )}
         {...props}

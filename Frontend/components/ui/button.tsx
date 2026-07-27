@@ -19,12 +19,12 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           "inline-flex items-center justify-center font-semibold uppercase tracking-wider transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3D00] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0A0A] disabled:pointer-events-none disabled:opacity-50 select-none active:translate-y-px rounded-full whitespace-nowrap",
           // Variants - editorial text with animated underlines or crisp inversion
           variant === "default" && "bg-transparent text-[#FF3D00] border-b-2 border-[#FF3D00] hover:bg-[#FF3D00]/10",
-          variant === "liquid" && "border border-[#262626] bg-[#0F0F0F] text-[#FAFAFA] hover:bg-[#FAFAFA] hover:text-[#0A0A0A]",
-          variant === "outline" && "border border-[#262626] bg-transparent text-[#FAFAFA] hover:bg-[#FAFAFA] hover:text-[#0A0A0A]",
+          variant === "liquid" && "border border-white/20 bg-white/[0.08] backdrop-blur-2xl text-white hover:bg-white/[0.16] hover:border-white/40 shadow-lg shadow-black/40 transition-all duration-300",
+          variant === "outline" && "border border-white/15 bg-white/[0.04] backdrop-blur-xl text-white hover:bg-white/10 hover:border-white/35 shadow-md shadow-black/20 transition-all duration-300",
           variant === "ghost" && "bg-transparent text-[#737373] hover:text-[#FAFAFA] border-b border-transparent hover:border-[#737373]",
           variant === "purple" && "bg-transparent text-[#FF3D00] border-b-2 border-[#FF3D00] hover:bg-[#FF3D00]/10",
-          variant === "cyan" && "bg-transparent text-[#FAFAFA] border border-[#262626] hover:bg-[#FAFAFA] hover:text-[#0A0A0A]",
-          variant === "green" && "bg-[#1A1A1A] text-[#FAFAFA] border border-[#262626] hover:border-[#FF3D00]",
+          variant === "cyan" && "border border-cyan-400/30 bg-cyan-500/10 backdrop-blur-2xl text-cyan-200 hover:bg-cyan-500/20 hover:border-cyan-400/60 shadow-lg shadow-cyan-500/10 transition-all duration-300",
+          variant === "green" && "border border-green-400/30 bg-green-500/10 backdrop-blur-2xl text-green-200 hover:bg-green-500/20 hover:border-green-400/60 shadow-lg shadow-green-500/10 transition-all duration-300",
           // Sizes
           size === "default" && "h-11 px-6 py-3 text-xs",
           size === "sm" && "h-9 px-4 py-2 text-[11px]",
