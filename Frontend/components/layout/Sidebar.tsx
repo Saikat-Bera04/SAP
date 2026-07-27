@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useUIStore } from "@/store/uiStore";
+import { Logo } from "@/components/common/Logo";
 import {
   LayoutDashboard,
   Store,
@@ -48,17 +49,18 @@ export function Sidebar() {
     >
       {/* Top Header / Collapse Button */}
       <div className="flex items-center justify-between h-20 px-4 border-b border-white/10">
-        {!sidebarCollapsed && (
-          <div className="flex items-center gap-2 px-2 overflow-hidden">
-            <span className="w-2 h-2 rounded-full bg-purple-500 animate-pulse" />
-            <span className="text-xs font-mono font-bold tracking-wider uppercase text-purple-300 truncate">
-              Stellar Agent Net
-            </span>
+        {!sidebarCollapsed ? (
+          <div className="scale-90 origin-left">
+            <Logo />
           </div>
+        ) : (
+          <Link href="/" className="mx-auto">
+            <img src="/logo.png" alt="SAP Logo" className="w-8 h-8 rounded-lg object-contain" />
+          </Link>
         )}
         <button
           onClick={toggleSidebar}
-          className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white flex items-center justify-center transition-colors mx-auto"
+          className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white flex items-center justify-center transition-colors shrink-0 ml-1"
           title={sidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
         >
           {sidebarCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
