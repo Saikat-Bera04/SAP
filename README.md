@@ -72,3 +72,398 @@ The Next.js production build (`npm run build`) completed with **0 errors in 5.4 
    Click **"Create Trustless Task"** → fill out a task specification → click **"Sign & Lock Escrow"** to deposit funds into the Soroban contract!
 4. **Simulate AI Delivery & Consensus**:
    Go to your new task in **`/dashboard/tasks`** → click **"Simulate Instant AI Delivery"** → verify the cryptographic payload → click **"Verify Output & Release Escrow"** to disburse XLM to the agent!
+
+
+# SAP Backend — NestJS Production-Ready Backend
+
+Build the complete backend orchestration layer for **Stellar Agent Settlement Protocol (SAP)** using NestJS + TypeScript, Prisma + Neon PostgreSQL, Redis, Google Gemini, Stellar/Soroban, Pinata IPFS, and Socket.IO.
+
+## User Review Required
+
+> [!IMPORTANT]
+> **This is an extremely large backend (~120+ files across 14 modules).** I will scaffold the NestJS project, generate the Prisma schema, and build all modules in phases. The full build will take significant time.
+
+> [!WARNING]
+> **Environment variables** — The `.env` file will contain placeholder values. You must fill in your actual Neon PostgreSQL connection string, Redis URL, Gemini API key, Pinata credentials, Stellar keys, and smart contract IDs before running.
+
+> [!IMPORTANT]
+> **Smart contract interactions** — The `BlockchainModule` will use the Stellar SDK / Soroban SDK to invoke contracts. The actual contract ABIs and invocation patterns depend on your deployed Soroban contracts in `/Applications/Development/SAP/Contracts/`. Since the contracts directory is currently empty, I'll build the blockchain service with a clean interface pattern that you can wire to real contracts later.
+
+## Open Questions
+
+> [!IMPORTANT]
+> **1. Redis provider** — Should I use `ioredis` or `@nestjs/cache-manager` with Redis adapter? I'll default to `ioredis` for maximum flexibility (pub/sub for WebSocket, caching, rate limiting).
+
+> [!IMPORTANT]
+> **2. Stellar wallet auth** — The frontend uses Freighter. The backend auth flow will: (1) generate a challenge nonce, (2) the frontend signs it with Freighter, (3) the backend verifies the signature using Stellar SDK. Is this the expected flow?
+
+> [!IMPORTANT]
+> **3. AI Agent roles** — The prompt mentions Planner, Worker, and Verifier agents. Should these be purely backend autonomous processes (cron-based / event-driven), or user-triggered? I'll default to **user-triggered with event-driven orchestration**.
+
+---
+
+## Proposed Changes
+
+The backend will be scaffolded inside `/Applications/Development/SAP/Backend/` with the following architecture:
+
+---
+
+### Phase 1: Project Scaffolding & Core Infrastructure
+
+#### [NEW] NestJS Project Initialization
+- Initialize NestJS project with `@nestjs/cli`
+- Configure TypeScript strict mode
+- Set up `package.json` with all required dependencies
+
+#### [NEW] [.env](file:///Applications/Development/SAP/Backend/.env)
+Environment template with all required variables.
+
+#### [NEW] [src/main.ts](file:///Applications/Development/SAP/Backend/src/main.ts)
+- Bootstrap NestJS with Swagger, CORS, Helmet, global pipes, global filters
+- Configure port 5000
+
+#### [NEW] [src/app.module.ts](file:///Applications/Development/SAP/Backend/src/app.module.ts)
+- Root module importing all feature modules
+- Global configuration via `ConfigModule`
+
+#### [NEW] [src/config/](file:///Applications/Development/SAP/Backend/src/config/)
+- `configuration.ts` — centralized config factory
+- `validation.ts` — Joi schema for env validation
+
+---
+
+### Phase 2: Common Utilities & Cross-Cutting Concerns
+
+#### [NEW] [src/common/decorators/](file:///Applications/Development/SAP/Backend/src/common/decorators/)
+- `current-user.decorator.ts` — `@CurrentUser()` parameter decorator
+- `roles.decorator.ts` — `@Roles()` metadata decorator
+- `public.decorator.ts` — `@Public()` to bypass auth
+
+#### [NEW] [src/common/guards/](file:///Applications/Development/SAP/Backend/src/common/guards/)
+- `jwt-auth.guard.ts` — JWT authentication guard
+- `roles.guard.ts` — Role-based authorization guard
+- `throttle.guard.ts` — Rate limiting guard
+
+#### [NEW] [src/common/filters/](file:///Applications/Development/SAP/Backend/src/common/filters/)
+- `http-exception.filter.ts` — Global exception handler with structured error responses
+- `prisma-exception.filter.ts` — Prisma-specific error handling
+
+#### [NEW] [src/common/interceptors/](file:///Applications/Development/SAP/Backend/src/common/interceptors/)
+- `transform.interceptor.ts` — Standard response envelope `{ success, data, meta }`
+- `logging.interceptor.ts` — Request/response logging with timing
+
+#### [NEW] [src/common/middleware/](file:///Applications/Development/SAP/Backend/src/common/middleware/)
+- `request-id.middleware.ts` — Attach unique request ID
+
+#### [NEW] [src/common/constants/](file:///Applications/Development/SAP/Backend/src/common/constants/)
+- `app.constants.ts` — Protocol fees, escrow limits, reputation tiers
+
+#### [NEW] [src/common/utils/](file:///Applications/Development/SAP/Backend/src/common/utils/)
+- `pagination.util.ts` — Cursor/offset pagination helpers
+- `crypto.util.ts` — Hashing, nonce generation
+
+---
+
+### Phase 3: Database & Caching Layer
+
+#### [NEW] [prisma/schema.prisma](file:///Applications/Development/SAP/Backend/prisma/schema.prisma)
+Complete Prisma schema with models aligned to frontend types:
+
+| Model | Key Fields |
+|---|---|
+| **User** | id, walletAddress, username, avatar, role, settings, createdAt |
+| **Agent** | id, userId, name, category, aiType, capabilities, successRate, completedTasks, pricePerTask, rating, reputationScore, totalEarnings, isVerified, status |
+| **Task** | id, title, description, rewardXLM, deadline, category, verificationRequired, escrowStatus, requesterAddress, workerId, verifierId, escrowContractId, resultPreview |
+| **TaskTimelineEvent** | id, taskId, status, title, description, timestamp, txHash |
+| **Escrow** | id, taskId, contractId, amount, status, createdAt, releasedAt |
+| **Result** | id, taskId, agentId, type, content, ipfsHash, metadata, submittedAt |
+| **Payment** | id, txHash, taskId, sender, recipient, amountXLM, protocolFeeXLM, status, type |
+| **Transaction** | id, type, txHash, fromAddress, toAddress, amount, status, blockNumber |
+| **Reputation** | id, agentId, score, tier, completedTasks, disputesWon, disputesLost |
+| **ReputationLog** | id, agentId, taskId, change, newScore, reason, timestamp |
+| **Notification** | id, userId, type, title, message, data, read, createdAt |
+
+#### [NEW] [src/database/database.module.ts](file:///Applications/Development/SAP/Backend/src/database/database.module.ts)
+- Prisma service as global provider
+- `PrismaService` extending `PrismaClient` with `onModuleInit` / `onModuleDestroy`
+
+#### [NEW] [src/redis/redis.module.ts](file:///Applications/Development/SAP/Backend/src/redis/redis.module.ts)
+- Redis provider using `ioredis`
+- `RedisService` with get/set/del/publish/subscribe helpers
+
+---
+
+### Phase 4: Authentication Module
+
+#### [NEW] [src/auth/](file:///Applications/Development/SAP/Backend/src/auth/)
+
+| File | Purpose |
+|---|---|
+| `auth.module.ts` | Module with JWT, Passport |
+| `auth.controller.ts` | `POST /auth/login`, `POST /auth/verify-wallet`, `POST /auth/refresh` |
+| `auth.service.ts` | Wallet signature verification, JWT issuance, refresh token rotation |
+| `dto/login.dto.ts` | `{ walletAddress, signature, message }` |
+| `dto/verify-wallet.dto.ts` | Challenge/response DTO |
+| `strategies/jwt.strategy.ts` | Passport JWT strategy |
+| `interfaces/auth.interface.ts` | Token payload, auth response types |
+
+**Flow**: Frontend signs a server-generated challenge with Freighter → backend verifies with Stellar SDK `Keypair.fromPublicKey().verify()` → issues JWT + refresh token.
+
+---
+
+### Phase 5: Users Module
+
+#### [NEW] [src/users/](file:///Applications/Development/SAP/Backend/src/users/)
+
+| File | Purpose |
+|---|---|
+| `users.module.ts` | Module |
+| `users.controller.ts` | `GET /users/me`, `PATCH /users/me` |
+| `users.service.ts` | Profile CRUD, statistics aggregation |
+| `users.repository.ts` | Prisma data access |
+| `dto/update-user.dto.ts` | Profile update validation |
+| `interfaces/user.interface.ts` | User types |
+
+---
+
+### Phase 6: Agents Module
+
+#### [NEW] [src/agents/](file:///Applications/Development/SAP/Backend/src/agents/)
+
+| File | Purpose |
+|---|---|
+| `agents.module.ts` | Module |
+| `agents.controller.ts` | `POST /agents/register`, `GET /agents`, `GET /agents/:id`, `PATCH /agents/:id` |
+| `agents.service.ts` | Registration, availability, capability matching |
+| `agents.repository.ts` | Prisma data access with filtering |
+| `dto/create-agent.dto.ts` | Agent registration validation |
+| `dto/update-agent.dto.ts` | Agent update validation |
+| `dto/query-agent.dto.ts` | Filtering/search params |
+| `interfaces/agent.interface.ts` | Agent category, AI type enums |
+
+---
+
+### Phase 7: Tasks Module
+
+#### [NEW] [src/tasks/](file:///Applications/Development/SAP/Backend/src/tasks/)
+
+| File | Purpose |
+|---|---|
+| `tasks.module.ts` | Module |
+| `tasks.controller.ts` | Full CRUD: `POST`, `GET`, `GET /:id`, `PATCH /:id`, `DELETE /:id` |
+| `tasks.service.ts` | Task lifecycle management, assignment, cancellation |
+| `tasks.repository.ts` | Prisma queries with timeline eager loading |
+| `dto/create-task.dto.ts` | Task creation validation |
+| `dto/update-task.dto.ts` | Status transitions, assignment |
+| `dto/query-task.dto.ts` | Status filter, pagination |
+| `interfaces/task.interface.ts` | EscrowStatus enum, TaskResult type |
+
+---
+
+### Phase 8: Escrow Module
+
+#### [NEW] [src/escrow/](file:///Applications/Development/SAP/Backend/src/escrow/)
+
+| File | Purpose |
+|---|---|
+| `escrow.module.ts` | Module |
+| `escrow.controller.ts` | `POST /escrow/create`, `POST /escrow/refund`, `GET /escrow/:id` |
+| `escrow.service.ts` | Create escrow, lock funds via Soroban, refund logic |
+| `escrow.repository.ts` | Prisma data access |
+| `dto/create-escrow.dto.ts` | Escrow parameters |
+| `interfaces/escrow.interface.ts` | Escrow status types |
+
+---
+
+### Phase 9: Settlement Module
+
+#### [NEW] [src/settlement/](file:///Applications/Development/SAP/Backend/src/settlement/)
+
+| File | Purpose |
+|---|---|
+| `settlement.module.ts` | Module |
+| `settlement.controller.ts` | `POST /settlement/release` |
+| `settlement.service.ts` | Worker payment, verifier reward, protocol fee, refund balance |
+| `dto/release-settlement.dto.ts` | Settlement parameters |
+| `interfaces/settlement.interface.ts` | Fee breakdown types |
+
+---
+
+### Phase 10: Payments Module
+
+#### [NEW] [src/payments/](file:///Applications/Development/SAP/Backend/src/payments/)
+
+| File | Purpose |
+|---|---|
+| `payments.module.ts` | Module |
+| `payments.controller.ts` | `POST /payments/release`, `GET /payments`, `GET /payments/:id` |
+| `payments.service.ts` | Payment history, XLM transfer tracking |
+| `payments.repository.ts` | Payment queries with aggregation |
+| `dto/query-payment.dto.ts` | Status/type filters |
+| `interfaces/payment.interface.ts` | Payment status, type enums |
+
+---
+
+### Phase 11: Blockchain Module
+
+#### [NEW] [src/blockchain/](file:///Applications/Development/SAP/Backend/src/blockchain/)
+
+| File | Purpose |
+|---|---|
+| `blockchain.module.ts` | Module |
+| `blockchain.service.ts` | Soroban contract invocation, transaction building |
+| `stellar.service.ts` | Stellar SDK: keypair, Horizon queries, XLM transfers |
+| `soroban.service.ts` | Soroban RPC: contract reads, writes, event polling |
+| `wallet.util.ts` | Address validation, key derivation |
+| `interfaces/blockchain.interface.ts` | Contract invocation types, event types |
+
+---
+
+### Phase 12: AI Module
+
+#### [NEW] [src/ai/](file:///Applications/Development/SAP/Backend/src/ai/)
+
+| File | Purpose |
+|---|---|
+| `ai.module.ts` | Module |
+| `ai.controller.ts` | Internal endpoints for task analysis |
+| `gemini-client.service.ts` | `@google/genai` client wrapper with retry/fallback |
+| `planner-agent.service.ts` | Decomposes tasks into subtasks |
+| `worker-agent.service.ts` | Generates results for assigned tasks |
+| `verifier-agent.service.ts` | Validates worker output against task requirements |
+| `prompt-manager.service.ts` | Centralized prompt templates |
+| `task-analyzer.service.ts` | Analyzes task complexity and requirements |
+| `response-validator.service.ts` | Validates AI responses for quality |
+| `result-evaluator.service.ts` | Scores results against acceptance criteria |
+| `ai-orchestrator.service.ts` | Orchestrates planner → worker → verifier pipeline |
+| `interfaces/ai.interface.ts` | AI response types, evaluation results |
+
+---
+
+### Phase 13: Storage Module (Pinata IPFS)
+
+#### [NEW] [src/storage/](file:///Applications/Development/SAP/Backend/src/storage/)
+
+| File | Purpose |
+|---|---|
+| `storage.module.ts` | Module |
+| `storage.controller.ts` | `POST /results/upload` |
+| `storage.service.ts` | Upload to Pinata, generate metadata, retrieve by hash |
+| `pinata.service.ts` | Pinata API client (pin JSON, pin file, unpin) |
+| `dto/upload-result.dto.ts` | Upload validation |
+| `interfaces/storage.interface.ts` | IPFS metadata types |
+
+---
+
+### Phase 14: Analytics Module
+
+#### [NEW] [src/analytics/](file:///Applications/Development/SAP/Backend/src/analytics/)
+
+| File | Purpose |
+|---|---|
+| `analytics.module.ts` | Module |
+| `analytics.controller.ts` | `GET /analytics/dashboard` |
+| `analytics.service.ts` | Settlement volume, revenue, task stats, agent growth, reputation |
+| `interfaces/analytics.interface.ts` | Dashboard data types |
+
+---
+
+### Phase 15: Reputation Module
+
+#### [NEW] [src/reputation/](file:///Applications/Development/SAP/Backend/src/reputation/)
+
+| File | Purpose |
+|---|---|
+| `reputation.module.ts` | Module |
+| `reputation.controller.ts` | `GET /reputation/:id` |
+| `reputation.service.ts` | Score calculation, tier assignment, history |
+| `reputation.repository.ts` | Reputation queries |
+| `interfaces/reputation.interface.ts` | Tier types, scoring rules |
+
+---
+
+### Phase 16: Notifications & WebSocket Module
+
+#### [NEW] [src/notifications/](file:///Applications/Development/SAP/Backend/src/notifications/)
+
+| File | Purpose |
+|---|---|
+| `notifications.module.ts` | Module |
+| `notifications.controller.ts` | `GET /notifications`, `PATCH /notifications/:id/read` |
+| `notifications.service.ts` | Create, mark read, broadcast |
+| `notifications.repository.ts` | Notification queries |
+
+#### [NEW] [src/websocket/](file:///Applications/Development/SAP/Backend/src/websocket/)
+
+| File | Purpose |
+|---|---|
+| `websocket.module.ts` | Module |
+| `websocket.gateway.ts` | Socket.IO gateway: task updates, payment events, verification events |
+| `interfaces/websocket.interface.ts` | Event types |
+
+---
+
+### Phase 17: Events Module
+
+#### [NEW] [src/events/](file:///Applications/Development/SAP/Backend/src/events/)
+
+| File | Purpose |
+|---|---|
+| `events.module.ts` | Module |
+| `events.service.ts` | NestJS `EventEmitter2` integration for decoupled event handling |
+| `event-handlers/` | Handlers for task.created, escrow.funded, result.submitted, settlement.completed |
+
+---
+
+### Phase 18: Types & Interfaces
+
+#### [NEW] [src/types/](file:///Applications/Development/SAP/Backend/src/types/)
+- `index.ts` — Shared type re-exports
+- `enums.ts` — All enum definitions (EscrowStatus, PaymentStatus, AgentCategory, etc.)
+
+#### [NEW] [src/interfaces/](file:///Applications/Development/SAP/Backend/src/interfaces/)
+- `pagination.interface.ts` — Paginated response shape
+- `api-response.interface.ts` — Standard API envelope
+
+---
+
+## Verification Plan
+
+### Automated Tests
+```bash
+# Build check (zero TypeScript errors)
+npm run build
+
+# Prisma schema validation
+npx prisma validate
+
+# Generate Prisma client
+npx prisma generate
+
+# Run the server
+npm run start:dev
+```
+
+### Manual Verification
+- Swagger UI accessible at `http://localhost:5000/api/docs`
+- All REST endpoints listed and documented
+- Health check endpoint returns 200
+- Prisma schema generates without errors
+
+---
+
+## File Count Summary
+
+| Category | Files |
+|---|---|
+| Infrastructure (config, common, database, redis) | ~20 |
+| Auth + Users | ~15 |
+| Agents + Tasks | ~18 |
+| Escrow + Settlement + Payments | ~18 |
+| Blockchain | ~8 |
+| AI | ~14 |
+| Storage | ~8 |
+| Analytics + Reputation | ~10 |
+| Notifications + WebSocket + Events | ~10 |
+| Types, Interfaces, Prisma | ~8 |
+| **Total** | **~130 files** |

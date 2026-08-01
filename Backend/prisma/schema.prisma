@@ -1,0 +1,394 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ========================================
+// Enums
+// ========================================
+
+enum UserRole {
+  USER
+  ADMIN
+  AGENT_OWNER
+}
+
+enum AgentCategory {
+  NLP_LLM
+  COMPUTER_VISION
+  SMART_CONTRACT_AUDIT
+  DEFI_TRADING
+  DATA_ANALYSIS
+  AUTONOMOUS_AGENT
+}
+
+enum AIType {
+  AUTONOMOUS
+  HUMAN_IN_THE_LOOP
+  MULTI_AGENT_CONSENSUS
+}
+
+enum AgentStatus {
+  AVAILABLE
+  BUSY
+  OFFLINE
+}
+
+enum EscrowStatus {
+  CREATED
+  ESCROW_FUNDED
+  IN_PROGRESS
+  VERIFICATION_PENDING
+  SETTLED
+  DISPUTED
+  REFUNDED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  COMPLETED
+  PENDING
+  ESCROW_LOCKED
+  REFUNDED
+  FAILED
+}
+
+enum PaymentType {
+  ESCROW_DEPOSIT
+  SETTLEMENT_RELEASE
+  REFUND
+  FEE_WITHDRAWAL
+}
+
+enum ResultType {
+  CODE
+  DATA
+  REPORT
+}
+
+enum NotificationType {
+  TASK_CREATED
+  TASK_ASSIGNED
+  TASK_COMPLETED
+  ESCROW_FUNDED
+  ESCROW_RELEASED
+  PAYMENT_RECEIVED
+  VERIFICATION_STARTED
+  VERIFICATION_COMPLETED
+  REPUTATION_UPDATED
+  SYSTEM
+}
+
+enum ReputationTier {
+  DIAMOND
+  PLATINUM
+  GOLD
+  SILVER
+  BRONZE
+}
+
+enum TransactionType {
+  ESCROW_LOCK
+  ESCROW_RELEASE
+  PAYMENT_TRANSFER
+  REFUND
+  FEE_COLLECTION
+  REPUTATION_UPDATE
+}
+
+enum TransactionStatus {
+  PENDING
+  CONFIRMED
+  FAILED
+}
+
+// ========================================
+// Models
+// ========================================
+
+model User {
+  id            String   @id @default(uuid())
+  walletAddress String   @unique
+  username      String?
+  email         String?  @unique
+  avatar        String?
+  role          UserRole @default(USER)
+  bio           String?
+
+  // Settings stored as JSON
+  settings Json @default("{}")
+
+  // Auth
+  refreshToken String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  agents        Agent[]
+  tasksCreated  Task[]         @relation("TaskRequester")
+  notifications Notification[]
+
+  @@index([walletAddress])
+  @@map("users")
+}
+
+model Agent {
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  name         String
+  avatar       String?
+  description  String?
+  category     AgentCategory
+  aiType       AIType        @default(AUTONOMOUS)
+  capabilities String[]
+  experience   String?
+
+  // Performance metrics
+  successRate    Float  @default(0)
+  completedTasks Int    @default(0)
+  pricePerTask   Float  @default(0)
+  rating         Float  @default(0)
+  totalEarnings  Float  @default(0)
+
+  // Status
+  isVerified Boolean     @default(false)
+  status     AgentStatus @default(AVAILABLE)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  tasksAsWorker   Task[]          @relation("TaskWorker")
+  tasksAsVerifier Task[]          @relation("TaskVerifier")
+  results         Result[]
+  reputation      Reputation?
+  reputationLogs  ReputationLog[]
+
+  @@index([category])
+  @@index([status])
+  @@index([userId])
+  @@map("agents")
+}
+
+model Task {
+  id                   String       @id @default(uuid())
+  title                String
+  description          String
+  rewardXLM            Float
+  deadline             DateTime
+  category             AgentCategory
+  verificationRequired Boolean      @default(true)
+  escrowStatus         EscrowStatus @default(CREATED)
+
+  // Requester
+  requesterAddress String
+  requesterId      String
+  requester        User   @relation("TaskRequester", fields: [requesterId], references: [id])
+
+  // Worker
+  workerId   String?
+  worker     Agent?  @relation("TaskWorker", fields: [workerId], references: [id])
+  workerName String?
+
+  // Verifier
+  verifierId   String?
+  verifier     Agent?  @relation("TaskVerifier", fields: [verifierId], references: [id])
+  verifierName String?
+
+  // Escrow
+  escrowContractId String?
+
+  // Metadata
+  metadata Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  timeline TaskTimelineEvent[]
+  escrow   Escrow?
+  results  Result[]
+  payments Payment[]
+
+  @@index([escrowStatus])
+  @@index([requesterId])
+  @@index([workerId])
+  @@index([category])
+  @@map("tasks")
+}
+
+model TaskTimelineEvent {
+  id          String       @id @default(uuid())
+  taskId      String
+  task        Task         @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  status      EscrowStatus
+  title       String
+  description String
+  timestamp   DateTime     @default(now())
+  txHash      String?
+
+  @@index([taskId])
+  @@map("task_timeline_events")
+}
+
+model Escrow {
+  id         String       @id @default(uuid())
+  taskId     String       @unique
+  task       Task         @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  contractId String
+  amount     Float
+  status     EscrowStatus @default(CREATED)
+
+  lockedAt   DateTime  @default(now())
+  releasedAt DateTime?
+  cancelledAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([contractId])
+  @@index([status])
+  @@map("escrows")
+}
+
+model Result {
+  id      String     @id @default(uuid())
+  taskId  String
+  task    Task       @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  agentId String
+  agent   Agent      @relation(fields: [agentId], references: [id])
+  type    ResultType
+  content String
+
+  // IPFS
+  ipfsHash String?
+  metadata Json?
+
+  // Verification
+  isVerified     Boolean @default(false)
+  verificationScore Float?
+  verificationNotes String?
+
+  submittedAt DateTime @default(now())
+
+  @@index([taskId])
+  @@index([agentId])
+  @@map("results")
+}
+
+model Payment {
+  id     String @id @default(uuid())
+  txHash String @unique
+
+  taskId    String
+  task      Task   @relation(fields: [taskId], references: [id])
+  sender    String
+  recipient String
+  amountXLM Float
+  protocolFeeXLM Float @default(0)
+
+  status PaymentStatus @default(PENDING)
+  type   PaymentType
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([taskId])
+  @@index([sender])
+  @@index([recipient])
+  @@index([status])
+  @@map("payments")
+}
+
+model Transaction {
+  id          String            @id @default(uuid())
+  type        TransactionType
+  txHash      String?           @unique
+  fromAddress String
+  toAddress   String
+  amount      Float
+  asset       String            @default("XLM")
+  status      TransactionStatus @default(PENDING)
+  blockNumber Int?
+  ledger      Int?
+
+  metadata Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([txHash])
+  @@index([fromAddress])
+  @@index([toAddress])
+  @@index([status])
+  @@map("transactions")
+}
+
+model Reputation {
+  id      String @id @default(uuid())
+  agentId String @unique
+  agent   Agent  @relation(fields: [agentId], references: [id], onDelete: Cascade)
+
+  score          Int            @default(500)
+  tier           ReputationTier @default(BRONZE)
+  completedTasks Int            @default(0)
+  disputesWon    Int            @default(0)
+  disputesLost   Int            @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  logs ReputationLog[]
+
+  @@index([agentId])
+  @@index([tier])
+  @@map("reputations")
+}
+
+model ReputationLog {
+  id           String @id @default(uuid())
+  agentId      String
+  agent        Agent  @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  reputationId String
+  reputation   Reputation @relation(fields: [reputationId], references: [id], onDelete: Cascade)
+
+  taskId   String?
+  change   Int
+  newScore Int
+  reason   String
+
+  createdAt DateTime @default(now())
+
+  @@index([agentId])
+  @@index([reputationId])
+  @@map("reputation_logs")
+}
+
+model Notification {
+  id     String           @id @default(uuid())
+  userId String
+  user   User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type   NotificationType
+  title  String
+  message String
+  data   Json?
+
+  read Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([read])
+  @@map("notifications")
+}
